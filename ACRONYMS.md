@@ -84,9 +84,7 @@ The `vxgateway` data plane, relevant to `network-provisioning-patterns`.
   for per-slice bandwidth guarantees.
 - **rtnetlink**: The Linux kernel's netlink socket family for network configuration;
   the planned successor to today's iproute2-shell-out backend.
-- **FRR**: FRRouting: open-source routing daemon suite (provides vxgateway's **BGP**).
-- **BGP**: Border Gateway Protocol: the routing protocol FRR speaks for cloud
-  interconnect.
+- **BGP**: Border Gateway Protocol: the routing protocol between networks.
 - **TSN**: Time-Sensitive Networking: deterministic-latency Ethernet extensions
   (phase-3 gateway variant).
 - **gPTP** / **PTP**: (generalized) Precision Time Protocol: clock sync TSN depends on.
@@ -99,7 +97,7 @@ The `vxgateway` data plane, relevant to `network-provisioning-patterns`.
 - **DOCA**: NVIDIA's SDK for offloading OVS/tc-style intent onto a BlueField DPU
   (phase-4 hardware exit ramp).
 - **CAN**: Controller Area Network; **LIN**, Local Interconnect Network: legacy
-  automotive buses, modeled via `type: can` links (phase 3).
+  automotive buses, specified as `type: can` links (not built).
 - **SocketCAN** / **vcan**: Linux's native CAN subsystem / its virtual-CAN device.
 - **DBC**: A CAN database file format defining frame layouts (used by restbus
   simulation to map CAN ↔ VSS).
