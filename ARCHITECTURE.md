@@ -793,7 +793,8 @@ interface is a routed L3 endpoint, never enslaved to the bridge/OVS switch, whil
 interface *joins* the bridge as a trunk-like port, so `slices` (not an `address`/`peer` block)
 is what a `vxlan` tunnel actually needs, which local slice(s) it extends, validated against
 `network.slices` the same way a `links[].slice` reference is. `GatewayPlan` plans it and the gateway
-provisions it.
+provisions it on `network.data_plane: kernel-bridge`. With `ovs` it has not been tested, and vxedge
+releases after 0.35.0 refuse it at validation.
 
 `network.nos_check` (schema settled 2026-08-04) opts an experiment
 into checking its `network.slices` VLAN intent against a real production network OS, alongside,
@@ -1983,7 +1984,7 @@ templating):
   presence) verified by `gateway_netns.rs`'s
   `tunnel_completes_a_real_handshake_between_two_simulated_hosts`. **VXLAN delivered**, `kind: vxlan` (§6.0.3), structurally the
   opposite of WireGuard: it joins the bridge as a trunk-like port, extending one or more local
-  slices' L2 domain across hosts. `gateway_netns.rs`'s
+  slices' L2 domain across hosts. It needs the `kernel-bridge` data plane (§6.0.3). `gateway_netns.rs`'s
   `vxlan_tunnel_carries_slice_traffic_between_two_simulated_hosts` sends a slice's traffic over one.
 - **Routing:** static for lab experiments.
 - **Firewalling:** nftables per VLAN/slice.
