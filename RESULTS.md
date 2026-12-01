@@ -15,9 +15,11 @@ campaign and acceptance criteria in the package. `vxedge campaign start --profil
 package's folder, runs the published protocol ([`GETTING-STARTED.md`](GETTING-STARTED.md) §4).
 [`scripts/verdict-parity.sh --fetch`](https://github.com/vxedge/vxperiments/blob/main/scripts/verdict-parity.sh)
 in vxperiments downloads the published archives and requires each package's criteria to give the
-published verdict on them. exp-010's archives hold probe summaries only, so its H2 verdict is checked by
-[`notebooks/analyze_exp010.py`](https://github.com/vxedge/vxperiments/blob/main/notebooks/analyze_exp010.py)
-instead. The verdicts were first computed by analysis notebooks that the packages replaced; they are kept
+published verdict on them. exp-010's archives hold probe summaries only, so its frozen H2 verdict was checked by
+[`notebooks/analyze_exp010.py`](https://github.com/vxedge/vxperiments/blob/v0.2.1/notebooks/analyze_exp010.py)
+(v0.2.1) instead. exp-010 has run live as a package since, judged by `vxedge campaign verdict`:
+[`exp-010-repro-2026-11-13`](https://github.com/vxedge/vxperiments/blob/main/results/exp-010-repro-2026-11-13/exp-010-summary.md).
+The verdicts were first computed by analysis notebooks that the packages replaced; they are kept
 at the [vxperiments v0.2.1 tag](https://github.com/vxedge/vxperiments/tree/v0.2.1/notebooks).
 
 ## Summary
@@ -70,7 +72,8 @@ per-slice QoS. The fix was real HTB enforcement on the slice path. Configuring
 then re-run with host-noise mitigations (CPU governor, core pinning, randomized load order).
 All intermediate campaigns are kept in the results directory. A second campaign on 2026-10-30, on a
 newer kernel with other VMs on the host, reached the same verdict by a small margin: S-NSSAI p99 grew
-1.00× against VLAN's 0.91×, inside the 1.1× tolerance, with p99 at 339–356 µs.
+1.00× against VLAN's 0.91×, inside the 1.1× tolerance, with p99 at 339–356 µs. The 2026-11-13 live run of the
+package (vxedge 0.27.0) kept it: S-NSSAI p99 grew 0.97×, with p99 at 291–320 µs.
 Summary: [`vxperiments/results/exp-010/exp-010-summary.md`](https://github.com/vxedge/vxperiments/blob/main/results/exp-010/exp-010-summary.md)
 
 ## H3: virtualization choice (`exp-002b`)
@@ -96,7 +99,8 @@ Both arms, with p50/p95/p99 and OTA deliveries (361 ok, 0 failed per repetition)
 scheduling contention between OTA and the ADAS probe, not gateway-QoS-enforced network
 contention. A second campaign on 2026-10-30, on a newer kernel with other VMs on the host, kept 3 of 6
 absolute medians inside the first campaign's IQR and moved the rest outside it, but it did not change
-the comparative verdict.
+the comparative verdict. A 2026-11-13 rerun with release builds (vxprobe 0.2.3, vxota 0.1.2) kept the verdict:
+ADAS p50 35.3 µs in both arms, and the burst moved median p50 by +0.03 µs, inside its threshold.
 Summary: [`vxperiments/results/exp-003/exp-003-summary.md`](https://github.com/vxedge/vxperiments/blob/main/results/exp-003/exp-003-summary.md)
 
 ## Other completed experiments
@@ -104,7 +108,14 @@ Summary: [`vxperiments/results/exp-003/exp-003-summary.md`](https://github.com/v
 - **`exp-005`**: cold-start / first-packet latency after zone boot. The effect was confirmed in 20 of 20
   repetitions. It explains the inflated first-arm tails seen incidentally in `exp-001`/`002`/`003`.
 - **`exp-014`**: wiring-harness topology as a variable: star vs daisy-chained zones. The expected
-  hop-count effect holds.
+  hop-count effect holds. In the 2026-11-13 live run each daisy-chain hop added +60 µs at p50 (30 µs / 5 µs netem
+  per hop, a stated assumption), and a ring harness bounds the farthest zone at two hops: holds.
+- **`exp-016`**: the Kuksa databroker across its slice, against the same on the broker's device: publish to
+  subscriber +8 µs and actuate to provider +11 µs at p50, out and back, never one-way. 600 mbit/s on another slice
+  moved both by +1 µs, inside the spread between repetitions.
+- **`exp-018`**: DDS, SOME/IP and CAN-signal traffic beside the ADAS slice: holds. ADAS p99 was 53.4–55.7 µs under
+  the three loads, and no probe was lost. The loads share the bridge and the host's CPU with
+  the probe.
 
 ## Phase-3 gate
 

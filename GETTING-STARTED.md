@@ -11,8 +11,8 @@ every acronym is defined in [`ACRONYMS.md`](ACRONYMS.md).
 **Pre-release (0.x).** The manifest schema and vxAPI may change between minor versions
 ([`VERSIONING.md`](VERSIONING.md)); published results are frozen and do not change.
 
-**Repository status.** All nine repositories (`docs`, `vxedge`, `vxagents`, `vxtelemetry`, `vxota`, `vxperiments`,
-`vxparts`, `vxmodels` and `vxmcp`) are public. The zone bundle step in section 4 builds from the `vxparts` clone, so it
+**Repository status.** All ten repositories (`docs`, `vxedge`, `vxagents`, `vxtelemetry`, `vxota`, `vxperiments`,
+`vxparts`, `vxmodels`, `vxmcp` and `vxvhal`) are public. The zone bundle step in section 4 builds from the `vxparts` clone, so it
 runs as written.
 
 ## 1. Prerequisites
@@ -37,7 +37,7 @@ folder is *not* a git repo):
 
 ```bash
 mkdir vxedge && cd vxedge
-for r in docs vxedge vxagents vxtelemetry vxota vxperiments vxparts vxmodels vxmcp; do
+for r in docs vxedge vxagents vxtelemetry vxota vxperiments vxparts vxmodels vxmcp vxvhal; do
   gh repo clone vxedge/$r
 done
 ```
@@ -52,6 +52,7 @@ done
 | `vxperiments` | Experiment packages, vehicle manifests, frozen results |
 | `vxmodels` | SysML v2 system models + `vxmodel` manifest renderer, track M (`ARCHITECTURE.md` §6.3) |
 | `vxmcp` | MCP (Model Context Protocol) server over vxAPI, for agent tooling |
+| `vxvhal` | Server for Android Automotive's gRPC Vehicle HAL, backed by VSS signals in an Eclipse Kuksa databroker |
 
 Every repo has an `AGENTS.md` (scope + rules) and a `CHANGELOG.md`; `docs/ROADMAP.md` is the
 public phase status.

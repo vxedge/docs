@@ -11,7 +11,7 @@ All notable changes to this repo are documented here. Format follows
 - `ARCHITECTURE.md` §9 specifies a VM bundle's root disk, implemented in vxedge 0.35.0. A bundle may carry
   `rootfs.img`, a raw image of its guest's whole system, which `backend: qemu-microvm` boots as `/dev/vda` from a
   snapshot, with the guest's address in the kernel's own `ip=`. libvirt and cloud-hypervisor refuse such a bundle.
-- `ARCHITECTURE.md` §5 specifies the fleet view, which is not implemented yet: `RunService.Status` returns every
+- `ARCHITECTURE.md` §5 specifies the fleet view, which ships in vxedge 0.33.0: `RunService.Status` returns every
   run's status in one call, with a typed per-run error for a run that is not up or cannot be read, and
   `RunService.Down` takes several runs, or every run, down as one job with a child job per run. A slot a running
   campaign holds refuses the whole call. The CLI adds `vxedge runs status` and `vxedge runs down`.
@@ -23,7 +23,7 @@ All notable changes to this repo are documented here. Format follows
     traffic starts.
   - §6.0.3's `to: internet` reflector and `from: host` sender run in that namespace.
   - `experiment down` and `vehicle down` stop every running measurement and traffic profile before the nodes.
-- `ARCHITECTURE.md` §6.0.3 and §7 specify the TSN variant of the gateway, which is not implemented yet:
+- `ARCHITECTURE.md` §6.0.3 and §7 specify the TSN variant of the gateway, which ships in vxedge 0.28.0 (`shaping`) and 0.30.0 (`time_sync`):
   - `network.shaping` (`kind: gate-schedule`) puts an IEEE 802.1Qbv gate schedule on the uplink in place of
     the HTB tree, with one class per slice, classified by VLAN;
   - `network.time_sync` (`kind: gptp`) makes the gateway the 802.1AS grandmaster for the listed
@@ -34,7 +34,7 @@ All notable changes to this repo are documented here. Format follows
   refused in `open`, a slice named `default` is refused, `duration_us` runs from 1 to 4294967, a `matchall`
   filter sends every unclassified frame to `default`, `GatewayService.Up` makes the host check too, and a
   running gateway is not switched between HTB and a gate schedule without `down`.
-- `ARCHITECTURE.md` §5.2 and §6.0.5 specify several runs on one host (Track F), which is not implemented yet:
+- `ARCHITECTURE.md` §5.2 and §6.0.5 specify several runs on one host, which ships in vxedge 0.31.0:
   - every run holds an instance slot (`0`–`9`, `a`–`z`), and every host object it creates carries it:
     `vxbr<s>`, `vz<s>-<stem>`, `vp<s>-<stem>`, `vi<s>-<stem>`, `vx<s>-<node>`, `vx5g<s>`. Stems keep their
     11 characters;
@@ -54,6 +54,14 @@ All notable changes to this repo are documented here. Format follows
 
 ### Changed
 
+- `FACTS.md`: `gateway.shaping` and `gateway.time_sync` registered as `live`, with no campaign behind them;
+  `mcp.results` is `live` and `parity.mcu` is `emulated` (probe firmware on QEMU's Cortex-M3 board). The
+  802.1Qbv gate schedule moves from the gap of `parity.harness` to `parity.network`, because it runs on the uplink.
+  `vehicle.up` and `api.agents` state several vehicles and runs per host and the seven-backend gate of 2026-11-19.
+- Text brought up to the released state: `USER-GUIDE.md` (backends, several
+  vehicles at once, measurement ends, TSN, `type: can`), `RESULTS.md` (exp-010's live run, the H4 release rerun,
+  exp-014, exp-016, exp-018), `GETTING-STARTED.md` (ten repositories, `vxvhal`), `TESTBED-SETUP.md` (gPTP, QEMU for
+  Arm) and `ARCHITECTURE.md` / `ACRONYMS.md` (FRR and notebooks removed, `type: can` specified and not built).
 - vxedge is described as a virtual vehicle with environmental parity, for packaged, measured SDV experiments;
   5G slicing is one family of its measured cases. `FACTS.md` registers the wording as `project.summary` and
   `project.description`. `README.md`, `GETTING-STARTED.md`, `USER-GUIDE.md`, `TESTBED-SETUP.md`,
