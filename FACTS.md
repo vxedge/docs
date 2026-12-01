@@ -63,7 +63,7 @@ The latest tagged release of each code repository.
 
 | Key | Repository | Version | Released |
 |---|---|---|---|
-| `vxedge` | `vxedge` | 0.35.0 | 2026-11-22 |
+| `vxedge` | `vxedge` | 0.35.1 | 2026-12-01 |
 | `vxagents` | `vxagents` | 0.2.3 | 2026-11-12 |
 | `vxmcp` | `vxmcp` | 0.8.0 | 2026-11-19 |
 | `vxmodels` | `vxmodels` | 0.1.0 | 2026-10-29 |
