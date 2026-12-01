@@ -793,8 +793,8 @@ interface is a routed L3 endpoint, never enslaved to the bridge/OVS switch, whil
 interface *joins* the bridge as a trunk-like port, so `slices` (not an `address`/`peer` block)
 is what a `vxlan` tunnel actually needs, which local slice(s) it extends, validated against
 `network.slices` the same way a `links[].slice` reference is. `GatewayPlan` plans it and the gateway
-provisions it on `network.data_plane: kernel-bridge`. With `ovs` it has not been tested, and vxedge
-releases after 0.35.0 refuse it at validation.
+provisions it on `network.data_plane: kernel-bridge`. An `ovs` bridge does not accept the tunnel's
+Linux bridge port, so vxedge releases after 0.35.0 refuse the pair at validation.
 
 `network.nos_check` (schema settled 2026-08-04) opts an experiment
 into checking its `network.slices` VLAN intent against a real production network OS, alongside,
