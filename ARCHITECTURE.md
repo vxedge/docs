@@ -792,10 +792,8 @@ physical inter-switch link, and is structurally the opposite of `wireguard`: a W
 interface is a routed L3 endpoint, never enslaved to the bridge/OVS switch, while a VXLAN
 interface *joins* the bridge as a trunk-like port, so `slices` (not an `address`/`peer` block)
 is what a `vxlan` tunnel actually needs, which local slice(s) it extends, validated against
-`network.slices` the same way a `links[].slice` reference is. **Model and validation only**
-(delivered 2026-08-04), `GatewayPlan` refuses to plan a `kind: vxlan`
-tunnel today (`PlanError::VxlanTunnelNotYetProvisionable`), loudly rather than silently
-dropping it, since provisioning it is a separate, not-yet-built follow-on.
+`network.slices` the same way a `links[].slice` reference is. `GatewayPlan` plans it and the gateway
+provisions it.
 
 `network.nos_check` (schema settled 2026-08-04) opts an experiment
 into checking its `network.slices` VLAN intent against a real production network OS, alongside,
@@ -1973,8 +1971,8 @@ templating):
   Because harness topology is manifest data, it becomes an experimental variable, star vs
   daisy-chained zones, sensor-to-ECU path placement, iterable in minutes, which no physical
   testbed offers. Power distribution is modeled only as VSS signals (vxplant power tree,
-  optional); electrical/thermal fidelity is explicitly out of scope. gPTP/TSN (above) is the
-  harness's timing layer.
+  optional); electrical/thermal fidelity is explicitly out of scope. The gate schedule and gPTP
+  (above) run on the gateway, not on these links.
 - **Tunnels:** VXLAN for inter-host communication; WireGuard (in-kernel) for secure telemetry and
   OTA transport, `network.tunnels` (§6.0.3), one gateway-terminated point-to-point link per
   entry. **WireGuard delivered**: backend-independent (a WireGuard
@@ -1983,14 +1981,13 @@ templating):
   gateway mints its own identity on first `up` and reports the public key back via `status`.
   Kernel-level correctness (a real handshake between two simulated hosts, not just interface
   presence) verified by `gateway_netns.rs`'s
-  `tunnel_completes_a_real_handshake_between_two_simulated_hosts`. **VXLAN: model and validation
-  delivered 2026-08-04**, `kind: vxlan` (§6.0.3), structurally the
+  `tunnel_completes_a_real_handshake_between_two_simulated_hosts`. **VXLAN delivered**, `kind: vxlan` (§6.0.3), structurally the
   opposite of WireGuard: it joins the bridge as a trunk-like port, extending one or more local
-  slices' L2 domain across hosts. `GatewayPlan` provisioning is a separate, not-yet-built
-  follow-on; declaring one today is refused loudly at plan time, not silently dropped.
+  slices' L2 domain across hosts. `gateway_netns.rs`'s
+  `vxlan_tunnel_carries_slice_traffic_between_two_simulated_hosts` sends a slice's traffic over one.
 - **Routing:** static for lab experiments.
 - **Firewalling:** nftables per VLAN/slice.
-- **Production NOS twin:** the same slice/VLAN/VXLAN/BGP intent is also rendered onto a
+- **Production NOS twin:** the same slice and VLAN intent is also rendered onto a
   **SONiC-VS** virtual switch (community qcow2). SONiC is the production open-source NOS
   (Linux Foundation; NVIDIA ships production SONiC on Spectrum), which demonstrates that vxedge
   slice configs express identically on a production NOS. The SONiC-VS data plane is functional

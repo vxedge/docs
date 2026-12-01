@@ -86,7 +86,7 @@ The `vxgateway` data plane, relevant to `network-provisioning-patterns`.
   the planned successor to today's iproute2-shell-out backend.
 - **BGP**: Border Gateway Protocol: the routing protocol between networks.
 - **TSN**: Time-Sensitive Networking: deterministic-latency Ethernet extensions
-  (phase-3 gateway variant).
+  (the gateway's 802.1Qbv gate schedule and gPTP time sync).
 - **gPTP** / **PTP**: (generalized) Precision Time Protocol: clock sync TSN depends on.
 - **NOS**: Network Operating System: SONiC (SONiC-VS) is vxedge's "production NOS
   twin."
