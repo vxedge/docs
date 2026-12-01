@@ -54,6 +54,9 @@ All notable changes to this repo are documented here. Format follows
 
 ### Changed
 
+- `ARCHITECTURE.md` §6.0.3 and §7: a `kind: vxlan` tunnel is planned and provisioned, no longer described as refused;
+  the production NOS twin renders slice and VLAN intent. `ACRONYMS.md`: TSN names what the gateway has.
+  The gate schedule and gPTP are on the gateway, not the harness links.
 - `FACTS.md`: `gateway.shaping` and `gateway.time_sync` registered as `live`, with no campaign behind them;
   `mcp.results` is `live` and `parity.mcu` is `emulated` (probe firmware on QEMU's Cortex-M3 board). The
   802.1Qbv gate schedule moves from the gap of `parity.harness` to `parity.network`, because it runs on the uplink.
