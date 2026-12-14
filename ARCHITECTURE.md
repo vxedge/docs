@@ -577,7 +577,7 @@ services:                            # what the vehicle hosts, each placed on on
 signal_plane:                        # the vehicle's signals, placed the way a service is
   kuksa:
     image:
-      url: ghcr.io/eclipse-kuksa/kuksa-databroker@sha256:529d8c6d3cc223362667672978bcb8f92c4d356b25aedd336e7a2e004d7279bd
+      url: ghcr.io/eclipse-kuksa/kuksa-databroker@sha256:27a134f15e3caf79156c72434123babb26e9b80bd5423434c85061d074f74658
       kind: container
     on: hpc1
     config: { listen: "0.0.0.0:55555" }
