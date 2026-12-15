@@ -241,7 +241,7 @@ kernel, userspace timestamps).
 | vxgateway (bridge/VLAN/HTB) | zonal gateway / central switch QoS (automotive Ethernet) |
 | slices `mode: vlan` → `s-nssai` | static VLAN partitioning → 5G network slicing (S-NSSAI/URSP) |
 | zones + backends | zonal ECUs under a Type-1 hypervisor |
-| `type: can` links (specified, not built) | CAN/LIN drops behind zonal controllers (restbus, DBC, Kuksa/VSS) |
+| `kind: can` links (in build) | a CAN FD bus behind a zonal controller, with DBC-routed messages to a slice |
 | harness `impairments` (delivered) + `harness` block | 100/1000BASE-T1 PHY characteristics (rate/delay/jitter/loss) + declarative length/weight for harness-reduction reporting; TSN = 802.1Qbv gate schedule on the uplink (`network.shaping`, vxedge 0.28.0) and gPTP time sync (`network.time_sync`, 0.30.0); neither has a published result |
 | results archives | test-bench evidence packages |
 

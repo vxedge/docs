@@ -8,6 +8,9 @@ All notable changes to this repo are documented here. Format follows
 
 ### Added
 
+- `ARCHITECTURE.md` §6.0.1, §6.0.5 and §7 specify the CAN FD zone bus (in build): a link with `kind: can` joins two
+  container devices, and an entry of the vehicle's new `gateways` block routes the DBC messages it lists to a slice, as
+  IEEE 1722 ACF-CAN in UDP. §6.0.3 adds the `can-rtt-probe` measurement, a message-path test across both. It replaces the `type: can` design, which was never built. `FACTS.md` adds `gateway.can_fd` and `parity.can`.
 - `ARCHITECTURE.md` §9 specifies a VM bundle's root disk, implemented in vxedge 0.35.0. A bundle may carry
   `rootfs.img`, a raw image of its guest's whole system, which `backend: qemu-microvm` boots as `/dev/vda` from a
   snapshot, with the guest's address in the kernel's own `ip=`. libvirt and cloud-hypervisor refuse such a bundle.
