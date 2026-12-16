@@ -677,7 +677,9 @@ gateways:
     on: zonefl                     # the device that joins the bus to Ethernet
     via: eth-fl                    # its Ethernet link, so its slice
     peer: internet                 # the uplink side of that slice
-    image: { url: localhost/vxedge/vxcangw:dev, kind: container }
+    image:                         # the published vxcangw 0.3.0 part
+      url: ghcr.io/vxedge/parts/zone/linux/middleware/vxcangw@sha256:cf5290bfbf8343f919334b4170946cd9410366809248f2a852877b07e319c375
+      kind: container
     routes:
       - { bus: can-fl, to_bus: [WindowCommand], from_bus: [WindowStatus] }   # DBC message names
 ```
