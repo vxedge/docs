@@ -8,6 +8,9 @@ All notable changes to this repo are documented here. Format follows
 
 ### Added
 
+- `FACTS.md` `archives.doi`: the latest archive version is 2026-12 (10.5281/zenodo.25301643). It adds exp-019's
+  first live run and the 2026-11-13 reruns of exp-010, exp-014 and exp-018.
+
 - `FACTS.md`: `gateway.can_fd` is live, released in vxedge 0.36.0, and `exp019.verdict` and `exp019.p99` quote
   exp-019's first live run. The releases table has vxedge 0.36.0 and vxagents 0.3.0. The spec, the acronyms and the
   user guide say vxedge 0.36.0 where they said "in build".
