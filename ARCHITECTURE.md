@@ -655,6 +655,85 @@ therefore reachable on that device's slice and nowhere else. It is a block of it
 a service can depend on it. `vehicle status` reports it as a component. A vehicle with no
 `signal_plane` block has no such stage.
 
+**A CAN FD zone bus is a link with `kind: can` (in build).** It joins two container devices, typically a
+zone controller and an ECU. What may leave the bus is a separate entry under `gateways`:
+
+```yaml
+devices:
+  zonefl: { role: zone-controller, zone: front-left, backend: container }
+  doorfl: { role: ecu, zone: front-left, backend: container }
+links:
+  - id: eth-fl
+    endpoints: [{ node: zonefl, port: eth0, ip: 10.101.0.11/24 }]
+    slice: adas
+  - id: can-fl
+    kind: can
+    endpoints: [zonefl:can0, doorfl:can0]
+    harness: { medium: CAN-FD, length_m: 3.1 }
+    dbc: assets/zone-fl.dbc
+gateways:
+  gw-fl:
+    type: can
+    on: zonefl                     # the device that joins the bus to Ethernet
+    via: eth-fl                    # its Ethernet link, so its slice
+    peer: internet                 # the uplink side of that slice
+    image: { url: localhost/vxedge/vxcangw:dev, kind: container }
+    routes:
+      - { bus: can-fl, to_bus: [WindowCommand], from_bus: [WindowStatus] }   # DBC message names
+```
+
+The bus:
+
+- `kind` is optional on a link, and `can` is its only value. A link without it is what it was before.
+  `dbc` needs `kind: can`, and `kind: can` needs `dbc`.
+- The endpoints are exactly two, on different devices, each a device and a port and nothing else. The port is the
+  interface's name inside the container: 1 to 15 letters, digits, `_` or `-`, not `lo` or `eth0`, and used
+  once per device. Both devices need `backend: container`.
+- `slice`, `impairments` and an endpoint `ip` are refused. A bus has none of them.
+- `dbc` is a relative path inside the package, and the package's lock and digest cover it like any other
+  file. A package that ignores it, and a manifest sent without its folder, are refused. This is the file vxedge
+  reads. A device's own `dbc` field is recorded and nothing acts on it.
+- A message's frame format is its DBC `VFrameFormat`, then the file's default for it, then CAN FD for a
+  message longer than 8 bytes and classic for any other. A reserved value, a classic message longer than
+  8 bytes and a length CAN FD does not have are refused.
+- A device may have a bus and no slice link. It then has no Ethernet port and no address. A device on a
+  `mode: s-nssai` slice cannot be on a bus.
+- `protocol: can` channels use `carried_by` like any other.
+- Each node attaches its own end of the bus before its payload starts, so either may start first. A pair dies with
+  either container, so a node whose end is missing is down, and one `up` rebuilds the pair around the node that
+  kept running.
+
+`gateways` is a map from id to gateway, and `can` is the only `type`. It is not `role: gateway`, which is a device,
+nor vxgateway, which every slice has:
+
+- `gateways` is optional. Without one, a bus joins its two devices and nothing else.
+- `on` is a container device that runs a container payload. `via` is its link on a `mode: vlan` slice, with a pinned
+  `ip`. `peer` is `internet`, the first host address of that subnet. `image` is a `localhost/` or digest-pinned
+  container image.
+- The gateway runs as the member `cangw` of the device's container group, a name that no service on that device may
+  take. A device runs one gateway.
+- `routes` has one entry today: a gateway serves one bus, which `on` must be an endpoint of. A second entry is
+  refused.
+- A route names messages of its bus's DBC. At least one is required, and a name appears once, in one direction:
+  a message that crossed both ways would loop. Every frame that no route names is dropped and counted, and so is
+  one whose format or length is not its message's.
+- It starts in a `can-gateway` stage after time sync, which reports `can-gateway.up` and `can-gateway.down` events,
+  and status lists it under its id. It opens its sockets again when the bus comes back.
+- A program in the device's payload can read the same bus. Kuksa's CAN provider 0.5.1 does, with `--canfd`: it
+  publishes CAN FD frames to the signal plane, and sends classic frames only, so a message it writes must be classic
+  in the DBC. It exits when its databroker is not up yet, and payloads start before the signal plane, so run `up` again
+  until its device reads up: the databroker is up by then.
+- The uplink side exists only while a measurement runs. Until then the gateway's packets have no receiver: it counts
+  them as send errors and carries on.
+
+The host's kernel needs `vxcan` and `can_raw`, loaded or installed. `Plan` and `up` refuse a host without them
+with `ERROR_REASON_HOST_REQUIREMENT_UNMET`, and `HostService.Capabilities` reports `can`.
+
+The gateway carries each frame as IEEE 1722-2016 ACF-CAN (an NTSCF packet, version 0, one frame each) over
+UDP port 17220. It routes whole frames by id and changes nothing in them: id, extended flag, format,
+bit-rate-switch and error-state flags, length and payload. It decodes no signals. The packets have no
+authentication. The slice's isolation is the only protection, as for the signal plane below.
+
 **The databroker runs with `--insecure`, so signals are unauthenticated.** It has no TLS and no
 tokens here, and any client that reaches it can read and write every signal. Slice isolation is
 the only protection: a study that needs more than that cannot rely on this signal plane.
@@ -1283,7 +1362,7 @@ it; no script places a probe:
 ```yaml
 measurements:
   ctl-rtt:
-    kind: rtt-probe          # the one kind so far
+    kind: rtt-probe          # or can-rtt-probe, below
     from: node-adas-probe-01 # a device, or `host`: where the probe sends from
     to: internet             # a device, or `internet`: the far side of the shared uplink
     slice: adas              # the slice its packets use
@@ -1294,6 +1373,25 @@ measurements:
 - **`rtt-probe`** sends paced UDP probes from `from` to a reflector at `to` and records round-trip
   time, jitter and loss. Both ends are on `slice`, and on a VLAN slice a node end needs an `ip`
   pinned on its link there.
+- **`can-rtt-probe`** (in build) is a message-path test, over a slice, a gateway and a CAN bus: it sends `request`
+  from the uplink side through a `gateways` entry to the ECU `to`, and waits for the `reply` that the ECU sends:
+
+  ```yaml
+  measurements:
+    door-path: { kind: can-rtt-probe, from: internet, to: doorfl,
+                 request: WindowCommand, reply: WindowStatus, rate_pps: 200 }
+  ```
+
+  `from` is `internet`, and `to` is the device at the other end of the gateway's bus. `request` is in that gateway's
+  `to_bus` and `reply` in its `from_bus`, which is how the bus and the slice are known, so `slice` and
+  `payload_bytes` are refused. One such measurement runs per gateway, since it holds the gateway's one peer address.
+  It records the same figures as `rtt-probe`.
+
+  The request carries a sequence number and filler, not signal values, so both messages are at least 8 bytes long and
+  the ECU must run a program that copies the payload into its reply. Real ECU software answers with its own values, and
+  every such reply counts as lost. The figures are therefore the delay of the slice, the gateway and the emulated bus.
+  They say nothing about how fast an ECU's software reacts, nor about a CAN wire: the bus has no bit timing,
+  arbitration or load.
 - **A UE end.** On a `mode: s-nssai` slice a node's link pins no address: the node's end is the
   slice's UE, whose PDU-session address the 5G core assigns at `up`. Such a measurement runs
   between the UE and the data network, so its `to` is `internet`. When it starts, the daemon
@@ -1577,6 +1675,7 @@ then `a`–`z`, so a host holds at most 36 runs. Every host object a run creates
 | Bridge, uplink, uplink peer | `vxbr<s>`, `vxup<s>`, `vxup<s>p` |
 | Uplink-side namespace (below) | `vxh<s>` |
 | Access port, veth peer, ingress IFB | `vz<s>-<stem>`, `vp<s>-<stem>`, `vi<s>-<stem>` |
+| CAN bus ends, while on the host (`kind: can`) | `vc<s>-<stem>` |
 | WireGuard and VXLAN tunnels | `vxwg<s>-<stem>`, `vxln<s>-<stem>` |
 | Node netns, container group, VM domain, pidfile, VMM socket | `vx<s>-<node>` |
 | 5G pods | `vx5g<s>`, `vx5g<s>-ran` |
@@ -1587,6 +1686,9 @@ The peer and IFB prefixes shrink to two letters, so a stem keeps today's 11 char
 the same: `node-cont-01` in slot `0` has `vz0-node-c-32cc` and `vp0-node-c-32cc`. A VM guest's
 command line carries `vx.slot=<s>` beside `vx.node=<id>`, and `vxcapsule` takes `--slot <s>`, so a
 guest is found by its node and its slot.
+
+A CAN end's stem comes from its device and port, by the rule above. Once its device is up, the end is in the
+container's namespace under the port's name, so a host listing shows `vc<s>-` names only while a node is down.
 
 A run's directory holds everything that is the run's own: its record, its manifest, its 5G and
 gPTP config, its check output, its measurement and traffic pidfiles, and its telemetry ingest with
@@ -1957,18 +2059,20 @@ templating):
   (`network.shaping`, `network.time_sync`, §6.0.3). It enables HTB-versus-TSN isolation
   comparisons. Under `shaping` the uplink has no line rate, so the comparison is in time, not
   bandwidth (§6.0.3).
-- **Legacy bus edges (`type: can`, specified, not built):** SocketCAN/vcan buses per zone, exposed to guests
-  via QEMU CAN controllers and tunneled across the backbone with cannelloni; CAN frames map to
-  VSS signals via Kuksa feeders, the zonal-controller CAN-aggregation role that makes the
-  prototype vehicle-shaped rather than datacenter-shaped.
+- **CAN FD zone buses (`kind: can`, in build):** a CAN FD bus between a zone controller and an ECU, a `vxcan` pair
+  between their containers (§6.0.1). The zone controller's gateway routes the DBC messages the manifest lists, and
+  no others, between the bus and its slice, as IEEE 1722 ACF-CAN in UDP. The bus is emulated: it has no bit
+  timing, arbitration, bus load or electrical faults. On the uplink, the frames use their slice's queue or gate
+  window like any other traffic. Traffic between two devices does not cross that queue. LIN, buses with three or
+  more nodes, and CAN for VM guests are not built.
 - **Harness modeling:** the manifest `links` section *is* the wiring harness. Per-link
   `impairments` (tc netem: rate cap, latency/jitter, loss) emulate PHY characteristics such as
   100/1000BASE-T1, **delivered**: rendered onto the elected access port's egress qdisc and,
   for the reverse direction, an IFB the port's ingress traffic is redirected onto (a qdisc only
   shapes egress, so the return direction needs a device of its own to shape). `harness`
   (`medium`/`length_m`/`weight_g`) carries the same segment's physical properties declaratively,
-  for a harness-reduction report, independent of whether it is impaired. CAN/LIN drops are
-  specified as `type: can` links (LIN modeled as a constrained bus), not built.
+  for a harness-reduction report, independent of whether it is impaired. A CAN FD drop is
+  a `kind: can` link (above); LIN drops are not built.
   Because harness topology is manifest data, it becomes an experimental variable, star vs
   daisy-chained zones, sensor-to-ECU path placement, iterable in minutes, which no physical
   testbed offers. Power distribution is modeled only as VSS signals (vxplant power tree,
@@ -2474,7 +2578,7 @@ scrape reads the kernel's counters as they are then.
   what ran, and their build changes the result: a debug `vxprobe` hides an effect a release one
   shows. At every `TelemetryService.Collect` the daemon writes `tools.json` to the ingest
   folder, and `vxtelemetry` records it as `tools` in the archive's `metadata.json`: vxedged itself, then every
-  tool flag (`--vxprobe-bin`, `--vxtraffic-bin`, `--vxota-bin`, `--vxota-probe-bin`,
+  tool flag (`--vxprobe-bin`, `--vxcangw-bin`, `--vxtraffic-bin`, `--vxota-bin`, `--vxota-probe-bin`,
   `--vxtelemetry-bin`), whether or not the run used it. Each entry has `name`, the `path` that
   runs (resolved on `PATH` as the daemon spawns it, symlinks resolved), the `version` its
   `--version` reports, the `sha256` of the file, and `profile`: `debug` or `release` when the
