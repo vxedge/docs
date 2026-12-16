@@ -655,7 +655,7 @@ therefore reachable on that device's slice and nowhere else. It is a block of it
 a service can depend on it. `vehicle status` reports it as a component. A vehicle with no
 `signal_plane` block has no such stage.
 
-**A CAN FD zone bus is a link with `kind: can` (in build).** It joins two container devices, typically a
+**A CAN FD zone bus is a link with `kind: can` (vxedge 0.36.0).** It joins two container devices, typically a
 zone controller and an ECU. What may leave the bus is a separate entry under `gateways`:
 
 ```yaml
@@ -1375,7 +1375,7 @@ measurements:
 - **`rtt-probe`** sends paced UDP probes from `from` to a reflector at `to` and records round-trip
   time, jitter and loss. Both ends are on `slice`, and on a VLAN slice a node end needs an `ip`
   pinned on its link there.
-- **`can-rtt-probe`** (in build) is a message-path test, over a slice, a gateway and a CAN bus: it sends `request`
+- **`can-rtt-probe`** (vxedge 0.36.0) is a message-path test, over a slice, a gateway and a CAN bus: it sends `request`
   from the uplink side through a `gateways` entry to the ECU `to`, and waits for the `reply` that the ECU sends:
 
   ```yaml
@@ -2061,7 +2061,7 @@ templating):
   (`network.shaping`, `network.time_sync`, §6.0.3). It enables HTB-versus-TSN isolation
   comparisons. Under `shaping` the uplink has no line rate, so the comparison is in time, not
   bandwidth (§6.0.3).
-- **CAN FD zone buses (`kind: can`, in build):** a CAN FD bus between a zone controller and an ECU, a `vxcan` pair
+- **CAN FD zone buses (`kind: can`, vxedge 0.36.0):** a CAN FD bus between a zone controller and an ECU, a `vxcan` pair
   between their containers (§6.0.1). The zone controller's gateway routes the DBC messages the manifest lists, and
   no others, between the bus and its slice, as IEEE 1722 ACF-CAN in UDP. The bus is emulated: it has no bit
   timing, arbitration, bus load or electrical faults. On the uplink, the frames use their slice's queue or gate

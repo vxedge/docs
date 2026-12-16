@@ -97,7 +97,7 @@ The `vxgateway` data plane, relevant to `network-provisioning-patterns`.
 - **DOCA**: NVIDIA's SDK for offloading OVS/tc-style intent onto a BlueField DPU
   (phase-4 hardware exit ramp).
 - **CAN**: Controller Area Network; **LIN**, Local Interconnect Network: legacy
-  automotive buses. A CAN FD bus between two container devices is a `kind: can` link (in build); LIN is
+  automotive buses. A CAN FD bus between two container devices is a `kind: can` link (vxedge 0.36.0); LIN is
   not built.
 - **SocketCAN** / **vxcan**: Linux's native CAN subsystem / its virtual CAN pair across two network
   namespaces.
