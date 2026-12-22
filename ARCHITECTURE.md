@@ -222,7 +222,7 @@ Source: [`diagrams/layers.py`](diagrams/layers.py).*
 | `ExperimentService` | `Up`, `Down`, `Status` |
 | `TrafficService` | `Up`, `Down`, `Status` |
 | `MeasurementService` | `Start`, `Stop`, `Status` (an experiment's `measurements`, run inside each end's network namespace) |
-| `CampaignService` | `Plan` (a campaign's trials, each point's bound document checked; touches nothing), `Start` (runs the trials serially as one job), `Get`, `List`, `Watch` (status as it changes) |
+| `CampaignService` | `ExperimentReadiness` (read-only preflight of a pinned package), `Plan` (a campaign's trials, each point's bound document checked; touches nothing), `Start` (runs the trials serially as one job), `Get`, `List`, `Watch` (status as it changes) |
 | `ResultService` | `List` (a host's results: campaigns' trial archives and a workspace's `results/`), `Get`, `Fetch` (an archive's bytes, server-streaming), by digest; `Verdict` (an experiment's criteria judged over a campaign's archives, with the reference campaigns they read), `Compare` (a campaign against a reference campaign, run on this host or recorded in a workspace's `results/`) |
 | `PackageService` | `Inspect` (a package's descriptor, digest, lock state, requirements, typed intent, measurements and entities; touches nothing), `List` (the host's package cache), `Pull`, `Import` (client-streaming) |
 | `NosCheckService` | `Up`, `Down`, `Status`, `Verify` |
@@ -1216,6 +1216,20 @@ campaign:
   for the whole campaign. A value the parameter allows but the document cannot run, such as a
   probe rate of 0, is a typed problem naming the point. A trial with windows is checked window by
   window, with each window's values, and a problem names the window.
+
+**Experiment readiness (in build).** `CampaignService.ExperimentReadiness`
+takes a daemon-visible package directory or cached package, its expected
+SHA-256 package digest and an optional workload profile. The CLI exposes
+`vxedge --json campaign readiness --digest sha256:… [--profile NAME]`.
+A client staging a temporary package must share that path with the daemon.
+The daemon refuses a changed digest, checks the locked workspace and campaign
+plan and applies its configured execution policy. Guarded policies check
+CPU placement and pressure and probe Podman inventory when required.
+The reply binds the digest, workload profile, execution policy, observation
+time, trial count, host checks and typed problems. A timeout or missing check
+cannot establish readiness. The check creates no job, reserves no slot and
+does not provision resources. A passing snapshot covers only preflight.
+Start repeats checks and verifies placement of provisioned workloads later.
 
 **Running a campaign.** `CampaignService.Start` runs the trials serially as one `campaign.run`
 job.

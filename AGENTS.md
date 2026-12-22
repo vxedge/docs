@@ -68,3 +68,6 @@ specification**, every other repo's AGENTS.md derives from it and must not contr
 
 Two contributor guides: **testbed-quality** and **experiment-methodology**,
 the quality bars every repo change and every reported number are judged against.
+
+Keep CampaignService.ExperimentReadiness read-only and bound to the expected
+package digest. A snapshot cannot replace admission at campaign start.
