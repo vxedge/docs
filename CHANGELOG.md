@@ -8,6 +8,8 @@ All notable changes to this repo are documented here. Format follows
 
 ### Added
 
+- Describe the read-only campaign readiness RPC and CLI (in build).
+
 - `FACTS.md` `archives.doi`: the latest archive version is 2026-12 (10.5281/zenodo.25301643). It adds exp-019's
   first live run and the 2026-11-13 reruns of exp-010, exp-014 and exp-018.
 - Document the daemon's campaign execution profiles, CPU partition
