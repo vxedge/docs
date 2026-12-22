@@ -68,6 +68,8 @@ All notable changes to this repo are documented here. Format follows
 
 ### Changed
 
+- `FACTS.md` `vehicle.aaos` and `ARCHITECTURE.md` name AOSP's gRPC Vehicle HAL path (`GRPCVehicleHardware`)
+  where they said "production". No result changes.
 - `ARCHITECTURE.md` §6.0.3 and §7: a `kind: vxlan` tunnel is planned and provisioned, no longer described as refused;
   the production NOS twin renders slice and VLAN intent. `ACRONYMS.md`: TSN names what the gateway has.
   The gate schedule and gPTP are on the gateway, not the harness links.
