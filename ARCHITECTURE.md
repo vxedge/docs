@@ -2306,7 +2306,7 @@ deliberately separate:
   node that runs a host process, and an `attach` device, whose platform starts its own processes. A pinned
   `qemu-microvm` node gets no more vCPUs than it has pinned CPUs.
 - **The AAOS ladder**, one contract, a parity label per rung: `aaos-26q2-x86_64-cf` (Cuttlefish on x86_64: the
-  AAOS framework and the production Vehicle HAL path over a slice), `aaos-26q2-arm64-cf` (Cuttlefish on Arm: the
+  AAOS framework and AOSP's gRPC Vehicle HAL path over a slice), `aaos-26q2-arm64-cf` (Cuttlefish on Arm: the
   production instruction set), and `aaos-hil` (a real head unit or SoC kit on a physical port: production hardware and
   BSP). A result is never quoted for a rung it was not run on.
 - **WebAssembly capsules:** `backend: wasm-capsule` runs a WASI 0.2 command component, a local file
