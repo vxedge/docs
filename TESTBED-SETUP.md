@@ -77,3 +77,36 @@ effect on results** and no host-resource requirements beyond an editor.
 - One machine is the design target through phase 3; multi-host (`vxedged --controller`,
   VXLAN inter-host) is optional scale-out, not a requirement.
 - Anything the testbed needs that this file doesn't list is a bug in this file.
+
+
+## Campaign execution profiles (in build)
+
+The daemon operator selects one policy per daemon with
+`VXEDGE_EXECUTION_PROFILE`. The CLI's `campaign start --profile` still selects
+the experiment's sweep and measurement windows. The daemon does not move
+processes or change existing CPU reservations.
+
+| Policy | Requirements | If a trial fails |
+|---|---|---|
+| `development` (default) | Shared host allowed | Record the error and continue |
+| `controlled` | Dedicated non-root cgroup v2 partition, exclusive effective CPU set and readable CPU pressure | Stop and leave subsequent trials pending |
+| `scientific` | Controlled checks plus an isolated partition, all SMT siblings and a locked package | Stop and leave subsequent trials pending |
+
+For a guarded campaign, put the daemon under an existing partition. The
+effective and exclusive CPU lists must agree. A container or VM launched by
+another service may have a different parent cgroup. Verify its placement
+before testing. For S-NSSAI the daemon checks that running core, RAN and UE
+group members belong to the partition after provisioning. A failed check
+still runs teardown. Declared container dependencies, functional checks and
+S-NSSAI require a successful Podman inventory read before each trial.
+The inventory deadline is five seconds. Normal image pulls and provisioning
+keep their own timeouts.
+
+Review `execution_profile` and each trial's `execution_samples` in
+`campaign.json`. The samples bracket a successful trial and report CPU
+lists, partition type, pressure text and the initial inventory latency when
+applicable. Use the pressure counter difference over the sampled interval.
+It includes setup and teardown. These observations cannot establish
+continuous isolation, IRQ placement or absence of unrelated work inside
+the partition. A failed preflight may have no samples. A missing trial
+or missing pair of samples prevents a guarded verdict.

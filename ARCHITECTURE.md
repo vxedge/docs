@@ -1234,8 +1234,18 @@ job.
   campaign, the trial, its arm, repetition and parameter values.
 - **Requirements:** a campaign archives through the experiment's own telemetry service, so
   `Plan` and `Start` refuse an experiment without one.
-- **Failures:** a failed trial is recorded and the next one runs. `down` runs after every trial
-  that started provisioning.
+- **Execution policy:** the daemon operator sets `VXEDGE_EXECUTION_PROFILE` independently
+  of the campaign's sweep profile. The default `development` allows shared CPUs.
+  `controlled` requires an existing non-root cgroup v2 CPU partition for the daemon,
+  CPU pressure readings and a bounded inventory check for declared container dependencies
+  and S-NSSAI. `scientific` also requires a locked package, an isolated partition and
+  whole SMT cores. The daemon never changes a guest's CPU affinity. It records the policy
+  and sampled conditions in `campaign.json`. The checks sample conditions at trial boundaries.
+  Verify continuous isolation and placement of external workloads separately.
+- **Failures:** development records a failed trial and continues. Controlled and scientific
+  execution stop on the first failed trial. Later trials remain pending and a partial
+  campaign has no automatic verdict under either policy. `down` runs after every trial
+  that started provisioning. A retry cannot mix execution policies or package revisions.
 - **State:** the campaign's state, with each trial's phase, archive and digest, is kept in
   `campaign.json` beside the archives (`results/<campaign id>/` in the workspace by default) and
   under the daemon's runtime folder. `Get`, `List` and `Watch` read it, after a restart too.
