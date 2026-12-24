@@ -8,6 +8,8 @@ All notable changes to this repo are documented here. Format follows
 
 ### Added
 
+- `FACTS.md`: the releases table has vxtelemetry 0.12.0.
+
 - `FACTS.md`: the releases table has vxedge 0.37.0. `ARCHITECTURE.md` and `TESTBED-SETUP.md` say vxedge 0.37.0 for
   experiment readiness and the campaign execution profiles, where they said "in build", and `USER-GUIDE.md` lists
   `vxedge campaign readiness`.

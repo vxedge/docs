@@ -70,7 +70,7 @@ The latest tagged release of each code repository.
 | `vxota` | `vxota` | 0.1.2 | 2026-11-12 |
 | `vxparts` | `vxparts` | 0.1.0 | 2026-10-29 |
 | `vxperiments` | `vxperiments` | 0.2.1 | 2026-11-13 |
-| `vxtelemetry` | `vxtelemetry` | 0.11.0 | 2026-11-16 |
+| `vxtelemetry` | `vxtelemetry` | 0.12.0 | 2026-12-24 |
 | `vxvhal` | `vxvhal` | 0.3.1 | 2026-12-12 |
 
 ### Tracks
