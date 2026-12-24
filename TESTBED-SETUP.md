@@ -79,7 +79,7 @@ effect on results** and no host-resource requirements beyond an editor.
 - Anything the testbed needs that this file doesn't list is a bug in this file.
 
 
-## Campaign execution profiles (in build)
+## Campaign execution profiles (vxedge 0.37.0)
 
 The daemon operator selects one policy per daemon with
 `VXEDGE_EXECUTION_PROFILE`. The CLI's `campaign start --profile` still selects

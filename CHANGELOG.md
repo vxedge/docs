@@ -8,6 +8,10 @@ All notable changes to this repo are documented here. Format follows
 
 ### Added
 
+- `FACTS.md`: the releases table has vxedge 0.37.0. `ARCHITECTURE.md` and `TESTBED-SETUP.md` say vxedge 0.37.0 for
+  experiment readiness and the campaign execution profiles, where they said "in build", and `USER-GUIDE.md` lists
+  `vxedge campaign readiness`.
+
 - `FACTS.md` and `RESULTS.md`: the 2026-12-24 release-build campaigns of H1 and H3 (`h1.release_*`, `h3.release_*`) and
   H1's control, `exp-022` (`h1c.*`). `RESULTS.md` says that H1's 600 mbit is the offered load and that the slice's cap let
   387 Mbit/s through, and no longer says that measurement cores were pinned in H1, H3 and H4.

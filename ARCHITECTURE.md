@@ -1217,7 +1217,7 @@ campaign:
   probe rate of 0, is a typed problem naming the point. A trial with windows is checked window by
   window, with each window's values, and a problem names the window.
 
-**Experiment readiness (in build).** `CampaignService.ExperimentReadiness`
+**Experiment readiness (vxedge 0.37.0).** `CampaignService.ExperimentReadiness`
 takes a daemon-visible package directory or cached package, its expected
 SHA-256 package digest and an optional workload profile. The CLI exposes
 `vxedge --json campaign readiness --digest sha256:… [--profile NAME]`.
