@@ -143,6 +143,23 @@ Source: [`vxperiments/results/exp-001-repro-2026-10-13-run2/exp-001-repro-check.
 | `h1r.within` | 12 of 15 | metric × load pairs of repeat 2 whose median lies inside repeat 1's IQR |
 | `h1r.archives` | 25 archives | per repeat |
 
+Release-build campaign of 2026-12-24 (vxedge 0.36.0, vxprobe 0.3.0, kernel 7.0.0-56-generic), and H1's control. The
+frozen campaign above is unchanged. Sources: [`exp-001-summary.md`](https://github.com/vxedge/vxperiments/blob/main/results/exp-001-repro-2026-12-24/exp-001-summary.md)
+and [`exp-022-summary.md`](https://github.com/vxedge/vxperiments/blob/main/results/exp-022-repro-2026-12-24/exp-022-summary.md).
+
+| Key | Value | Source |
+|---|---|---|
+| `h1.release_p99_max` | 61.4 µs | `exp-001`: ADAS p99 at the highest offered load |
+| `h1.release_p99_idle` | 61.7 µs | `exp-001`: ADAS p99 at zero load |
+| `h1.release_ratio` | 0.99× | `exp-001`: p99 at max load ÷ p99 idle; the verdict held |
+| `h1.release_loss` | 0.0 % | `exp-001`: packet loss at every load level |
+| `h1.delivered` | 387 Mbit/s | `exp-001`: infotainment traffic the gateway delivered at 600 mbit offered. The slice is capped at 400 mbit, so the 500 mbit uplink did not fill |
+| `h1c.verdict` | holds | `exp-022`: the same offered load keeps ADAS p99 within 2x of idle on the infotainment slice, and not on the ADAS slice |
+| `h1c.p99_idle` | 61.7 µs | `exp-022`: ADAS p99 at zero load |
+| `h1c.p99_other` | 58.7 µs | `exp-022`: ADAS p99 with 600 mbit offered on the infotainment slice |
+| `h1c.p99_same` | 4.2 ms | `exp-022`: ADAS p99 with 600 mbit offered on the ADAS slice, which is capped at 200 mbit |
+| `h1c.p99_same100` | 886.3 µs | `exp-022`: ADAS p99 with 100 mbit offered on the ADAS slice, below its cap |
+
 Per load level. Latency in µs with the IQR across repetitions in brackets.
 Source: [`vxperiments/results/exp-001/exp-001-summary.md`](https://github.com/vxedge/vxperiments/blob/main/results/exp-001/exp-001-summary.md).
 
@@ -189,6 +206,18 @@ Source: [`vxperiments/results/exp-010/exp-010-summary.md`](https://github.com/vx
 | `h3.vhost` | −9.5 µs | Δp50, vhost-net on vs off (`q35-vhost` vs `q35-pci`) |
 | `h3.vhost_iqr` | 2.5 µs | IQR of that comparison |
 | `h3.machine` | −0.3 µs | Δp50, q35 vs microvm (`q35-pci` vs `microvm-pci`): no measurable effect |
+
+Release-build campaign of 2026-12-24 (vxedge 0.36.0, vxprobe 0.3.0, kernel 7.0.0-56-generic). A new campaign beside the
+frozen one, not a like-for-like repeat: the package has since changed the MMIO transport version and libvirt's CPU model
+and ACPI. Source: [`exp-002b-summary.md`](https://github.com/vxedge/vxperiments/blob/main/results/exp-002b-repro-2026-12-24/exp-002b-summary.md).
+
+| Key | Value | Source |
+|---|---|---|
+| `h3.release_transport` | −18.0 µs | Δp50, virtio MMIO → PCI |
+| `h3.release_management` | −13.1 µs | Δp50, libvirt vs raw QEMU |
+| `h3.release_vhost` | −12.2 µs | Δp50, vhost-net on vs off |
+| `h3.release_machine` | −1.4 µs | Δp50, q35 vs microvm: just over the 1 µs bound, where the frozen campaign saw no measurable effect |
+| `h3.release_iqr` | 0.4 µs | largest p50 IQR of any arm |
 
 Per packaging arm. CPU and RSS are means across repetitions.
 Source: [`vxperiments/results/exp-002b/exp-002b-summary.md`](https://github.com/vxedge/vxperiments/blob/main/results/exp-002b/exp-002b-summary.md).

@@ -54,6 +54,17 @@ load pairs (values in [`FACTS.md` § H1](FACTS.md#h1-isolation-exp-001)). Both r
 below the frozen run at the two highest loads. The cause is not isolated; the kernel change is the leading
 suspect and has not been tested. The frozen numbers stay the published ones; these are supplementary checks.
 
+**Release builds and a control.** A 2026-12-24 campaign with release builds (vxedge 0.36.0) keeps the verdict: p99 is
+61.4 µs at the highest load and 61.7 µs idle (0.99×), with no loss. `exp-022`, run the same day, adds the control `exp-001`
+lacks: with 600 mbit offered on the infotainment slice ADAS p99 is 58.7 µs, and with the same load on the ADAS slice itself
+it is 4.2 ms. So the slice that carries the load decides, not spare capacity on the host.
+Summaries: [`exp-001`](https://github.com/vxedge/vxperiments/blob/main/results/exp-001-repro-2026-12-24/exp-001-summary.md),
+[`exp-022`](https://github.com/vxedge/vxperiments/blob/main/results/exp-022-repro-2026-12-24/exp-022-summary.md)
+
+**What the load does.** 600 mbit is what the generator offers. The infotainment slice is capped at 400 mbit, and the
+gateway delivered 387 Mbit/s of it, so the 500 mbit uplink never filled. H1 is a result about a slice definition that caps
+the competing class and reserves ADAS bandwidth, not about ADAS traffic on a full link.
+
 **Workspace hashes.** A workspace's input hash covers every file in it, comments included, so it changes with any
 edit. The hash of a current checkout of `exp-001-ws` therefore matches neither the frozen campaign's nor the
 repeats': a header comment in `run.sh` was edited after the repeats ([vxperiments#3](https://github.com/vxedge/vxperiments/pull/3)). Compare against the commit
@@ -85,6 +96,12 @@ Decomposition: virtio transport (MMIO vs PCI) −26.0 µs; libvirt vs raw QEMU �
 because libvirt enables vhost/optimized virtio settings that a bare QEMU invocation does not;
 vhost-net alone −9.5 µs. Machine type
 (q35 vs microvm) has no measurable effect (−0.3 µs, within IQR).
+
+**Release builds.** A 2026-12-24 campaign with release builds (vxedge 0.36.0) finds the same three effects: transport −18.0 µs,
+libvirt −13.1 µs, vhost-net −12.2 µs. Its spread is narrower (IQR at most 0.4 µs), and it also separates machine type:
+q35 is 1.4 µs faster than microvm, just over the 1 µs bound. That is one campaign and a small effect. The package changed
+in between, so the sizes are not comparable one to one.
+Summary: [`exp-002b`](https://github.com/vxedge/vxperiments/blob/main/results/exp-002b-repro-2026-12-24/exp-002b-summary.md)
 
 **Caveat:** `exp-002`'s original conclusion ("microVMs are slowest") was right about the
 ranking but wrong about the cause. `exp-002b` was designed specifically to separate the factors.
@@ -126,7 +143,8 @@ Summary: [`vxperiments/results/exp-003/exp-003-summary.md`](https://github.com/v
 These are properties of the host *class* used for phase 1–2, not of one machine:
 
 - Shared-host gateway: vxgateway runs on the same host as the zones.
-- Non-PREEMPT_RT kernel, `performance` CPU governor, measurement cores pinned.
+- Non-PREEMPT_RT kernel, `performance` CPU governor unless a summary says otherwise. Measurement processes were not
+  pinned to cores in H1, H3 or H4.
 - Userspace monotonic timestamps.
 
 Host requirements per experiment tier are in [`TESTBED-SETUP.md`](TESTBED-SETUP.md).

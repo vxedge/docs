@@ -8,6 +8,10 @@ All notable changes to this repo are documented here. Format follows
 
 ### Added
 
+- `FACTS.md` and `RESULTS.md`: the 2026-12-24 release-build campaigns of H1 and H3 (`h1.release_*`, `h3.release_*`) and
+  H1's control, `exp-022` (`h1c.*`). `RESULTS.md` says that H1's 600 mbit is the offered load and that the slice's cap let
+  387 Mbit/s through, and no longer says that measurement cores were pinned in H1, H3 and H4.
+
 - Describe the read-only campaign readiness RPC and CLI (in build).
 
 - `FACTS.md` `archives.doi`: the latest archive version is 2026-12 (10.5281/zenodo.25301643). It adds exp-019's
