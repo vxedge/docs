@@ -8,6 +8,9 @@ All notable changes to this repo are documented here. Format follows
 
 ### Added
 
+- `ARCHITECTURE.md` §12: a scrape target on a container node is read through `scrape_via`, a page of the daemon's
+  exporter that fetches it inside the node's network namespace (in build).
+
 - `FACTS.md`: the releases table has vxperiments 0.3.0.
 
 - `FACTS.md`: the releases table has vxtelemetry 0.12.0.
