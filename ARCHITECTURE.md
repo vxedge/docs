@@ -2520,6 +2520,15 @@ kind, role, backend, payloads, bound scrape targets and log files (`WorkspacePla
 `TelemetryService.Collect` writes the same list as `entities.json` beside what was ingested, so the
 archive carries it. A host telemetry service finds it there from its start as well.
 
+A scrape target bound to a container node answers only on the node's slice, where the host has no
+address. Its record in `entities.json` therefore gives `scrape_via`, mapping the target to a page of
+the daemon's exporter, `/runs/<slot>/targets/<host:port>/metrics`. That page reads the target's
+`/metrics` inside the node's network namespace and returns it unchanged (in build). The telemetry
+service dials the page, but the target stays the sample's identity: its entity, whether it is
+required, and its gaps. The page serves only a target the active run declares and binds to a
+container node; any other is a 404. A target that does not answer is a 502, so its scrape fails as
+it would if dialed directly.
+
 **Host-side measurements.** The daemon serves its own exporter, Prometheus text at `/metrics` on
 `vxedged --metrics-listen` (default `127.0.0.1:9469`), bound to `host` as a scrape target. Every
 series carries `entity="<path>"`, which names the sample's entity in place of the target's. Each
